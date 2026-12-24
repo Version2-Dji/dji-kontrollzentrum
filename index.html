@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DJI-Bots · Kontrollzentrum</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DJI-Bots">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f24;--mute:#6a737d;--line:#e3e6ea;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--info:#0969da;--okbg:#dafbe1;--badbg:#ffebe9;--warnbg:#fff8c5;--infobg:#ddf4ff;--accent:#0969da;--purple:#8250df;--pink:#bf3989}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--mute:#8b949e;--line:#30363d;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--info:#58a6ff;--okbg:#12261e;--badbg:#2d1214;--warnbg:#272115;--infobg:#0c2d6b;--accent:#58a6ff;--purple:#a371f7;--pink:#db61a2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1 1 auto}
+header .meta{color:var(--mute);font-size:13px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.small{padding:3px 9px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.info{background:var(--infobg);color:var(--info)}
+.pill.mute{background:var(--line);color:var(--mute)}
+.when{font-size:12px;color:var(--mute);font-weight:400}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item:first-child{border-top:0}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.item .title{font-weight:600}
+.txt{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:var(--bg);font-size:14px;white-space:pre-wrap;word-break:break-word}
+.txt.old{border-left:3px solid var(--bad)}.txt.new{border-left:3px solid var(--ok)}
+.row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+.row:first-child{border-top:0}.row .t{color:var(--mute);font-size:12px;min-width:92px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:6px}
+.note{color:var(--mute);font-size:13px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+textarea{resize:vertical;min-height:54px}
+.hidden{display:none}
+.alerts{display:grid;gap:8px}
+.alert{border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.alert.bad{background:var(--badbg);color:var(--bad)}.alert.warn{background:var(--warnbg);color:var(--warn)}
+.alert.info{background:var(--infobg);color:var(--info)}.alert.ok{background:var(--okbg);color:var(--ok)}
+.ctrl{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:8px}
+.ctrl .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.ctrl .line .sp{flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border-radius:999px;padding:3px 11px;font-size:13px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.chart h3{margin:0 0 4px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--mute);font-size:9px}
+.b0{--c:var(--info)}.b1{--c:var(--ok)}.b2{--c:var(--warn)}.b3{--c:var(--bad)}.b4{--c:var(--purple)}.b5{--c:var(--pink)}
+.chart rect.bar{fill:var(--c)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--c)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--text);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:9}
+.person{border-top:1px solid var(--line);padding:10px 0}
+.person:first-child{border-top:0}
+.person .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>DJI-Bots · Kontrollzentrum</h1>
+  <span class="meta" id="status">–</span>
+  <button id="btnRefresh">Aktualisieren</button>
+  <button id="btnSettings">Einstellungen</button>
+</header>
+<main>
+  <section class="card hidden" id="settings">
+    <h2>Einstellungen</h2>
+    <p class="note">Diese Seite enthält keine Daten. Sie holt sie mit deinem Token direkt von GitHub. Alles wird nur in diesem Browser gespeichert und nirgends sonst hin gesendet. Zum Ansehen reicht ein Token mit Lesen (Contents, Actions). Für Starten, Pausieren, Live-Schalter und Stammnutzer-Notizen braucht er <strong>Read and write</strong> bei Contents, Actions und Variables.</p>
+    <label for="fOwner">GitHub-Benutzername</label><input id="fOwner" autocomplete="off">
+    <label for="fBot1">Repo von Bot 1 (Name des Repos mit bot.py)</label><input id="fBot1" autocomplete="off">
+    <label for="fBot1File">Pfad der Gedächtnisdatei von Bot 1</label><input id="fBot1File" autocomplete="off">
+    <label for="fBot2">Repo von Bot 2 (Aufpasser)</label><input id="fBot2" autocomplete="off">
+    <label for="fVar1">Name der Live-Variable von Bot 1 (leer lassen, wenn es keine gibt)</label><input id="fVar1" autocomplete="off">
+    <label for="fVar2">Name der Live-Variable von Bot 2</label><input id="fVar2" autocomplete="off">
+    <label for="fPers">Datei für Stammnutzer-Notizen (im Repo von Bot 1)</label><input id="fPers" autocomplete="off">
+    <label for="fToken">Token</label><input id="fToken" type="password" autocomplete="off">
+    <p><button class="primary" id="btnSave">Speichern und laden</button> <button id="btnForget">Token aus diesem Browser löschen</button></p>
+  </section>
+  <div id="errors"></div>
+  <div class="alerts" id="alerts"></div>
+  <section class="card hidden" id="aiq"></section>
+  <section class="grid" id="cards"></section>
+  <section class="card" id="chartsBox"></section>
+  <section class="card" id="changes"></section>
+  <section class="card" id="archive"></section>
+  <section class="card" id="activity"></section>
+  <section class="card" id="people"></section>
+  <section class="card" id="runs"></section>
+  <p class="note">Die Seite aktualisiert sich alle 2 Minuten. Zeiten in deiner Ortszeit, Tageswerte nach UTC-Tag.</p>
+</main>
+<div class="toast hidden" id="toast"></div>
+<script>
+"use strict";
+var LS = "dji-kontrollzentrum-cfg";
+var REFRESH_MS = 120000;
+var OVERDUE_MIN = 150;          // ab so vielen Minuten ohne Lauf wird ein Bot als "überfällig" markiert
+var cfg = { owner: "ChatGPT67-DJI", bot1: "", bot1file: "state.json", bot2: "dji-forum-aufpasser", var1: "", var2: "LIVE", pers: "data/personen.json", token: "" };
+try { var saved0 = JSON.parse(localStorage.getItem(LS) || "null"); if (saved0) cfg = Object.assign(cfg, saved0); } catch (e) {}
+var D = { errors: [] };         // zuletzt geladene Daten
+var UI = { filter: "all", query: "", shown: 30, pquery: "" };
+
+// ---------- reine Auswertung (ohne Oberfläche) ----------
+function parseJsonl(text) {
+  var out = [];
+  String(text || "").split("\n").forEach(function (l) {
+    l = l.trim(); if (!l) return;
+    try { out.push(JSON.parse(l)); } catch (e) {}
+  });
+  return out;
+}
+function utcDay(d) { d = d || new Date(); return d.toISOString().slice(0, 10); }
+function parseBotTime(t) { return new Date(String(t).replace(" ", "T") + ":00Z"); }
+function lastDays(n) {
+  var out = [], now = Date.now();
+  for (var i = n - 1; i >= 0; i--) out.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+  return out;
+}
+function dayLabel(d) { return d.slice(8, 10) + "." + d.slice(5, 7) + "."; }
+function zeros(days) { return days.map(function () { return 0; }); }
+function ago(iso) {
+  var m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "gerade eben";
+  if (m < 60) return "vor " + m + " Min";
+  var h = Math.floor(m / 60);
+  return h < 48 ? "vor " + h + " Std" : "vor " + Math.floor(h / 24) + " Tagen";
+}
+function bot1Stats(state, today) {
+  var log = (state && state.log) || [], s = { reply: 0, followup: 0, post: 0, pm: 0, failed: 0, ai: {}, threads: 0, last: null, lines: [] };
+  log.forEach(function (l) {
+    var p = String(l).split(" ");
+    var kind = p[2] || "";
+    s.lines.push({ time: (p[0] || "") + " " + (p[1] || ""), kind: kind, rest: p.slice(3).join(" ") });
+    if (!String(l).startsWith(today)) return;
+    if (kind === "reply" || kind === "followup" || kind === "post" || kind === "pm") s[kind]++;
+    else if (/-failed$/.test(kind)) s.failed++;
+  });
+  s.ai = (state && state.ai_stats && state.ai_stats[today]) || {};
+  s.threads = Object.keys((state && state.threads) || {}).length;
+  s.last = s.lines.length ? s.lines[s.lines.length - 1].time : null;
+  return s;
+}
+function bot2Stats(entries, today) {
+  var s = { checks: 0, keeps: 0, fixed: 0, failed: 0, dry: 0, today: { checks: 0, fixed: 0, failed: 0 }, mode: null, fixes: [] };
+  entries.forEach(function (e) {
+    var isToday = String(e.t || "").startsWith(today);
+    s.mode = e.dry ? "Trockenlauf" : "LIVE";
+    if (e.kind === "check") {
+      if (e.dry) return;
+      s.checks++; if (isToday) s.today.checks++;
+      if (e.verdict === "KEEP") s.keeps++;
+    } else if (e.kind === "fix") {
+      s.fixes.push(e);
+      if (e.dry) { s.dry++; return; }
+      s.checks++; if (isToday) s.today.checks++;
+      if (e.done) { s.fixed++; if (isToday) s.today.fixed++; } else { s.failed++; if (isToday) s.today.failed++; }
+    }
+  });
+  s.fixes.reverse();
+  return s;
+}
+function runStatus(runs) {
+  if (!runs || !runs.length) return { kind: "mute", text: "keine Läufe", when: "" };
+  var cur = runs.find(function (r) { return r.status !== "completed"; });
+  if (cur) return { kind: "info", text: "läuft gerade", when: ago(cur.created_at) };
+  var last = runs[0], age = (Date.now() - new Date(last.created_at)) / 60000;
+  if (last.conclusion === "success") return age > OVERDUE_MIN ? { kind: "warn", text: "überfällig", when: ago(last.created_at) } : { kind: "ok", text: "läuft normal", when: ago(last.created_at) };
+  return { kind: "bad", text: last.conclusion === "cancelled" ? "abgebrochen" : "Fehler im letzten Lauf", when: ago(last.created_at) };
+}
+// Tageswerte für die Diagramme
+function bot1Daily(state, days) {
+  var idx = {}; days.forEach(function (d, i) { idx[d] = i; });
+  var s = { reply: zeros(days), followup: zeros(days), post: zeros(days), pm: zeros(days), failed: zeros(days) };
+  ((state && state.log) || []).forEach(function (l) {
+    var p = String(l).split(" "), i = idx[p[0]];
+    if (i === undefined) return;
+    var k = p[2] || "";
+    if (/-failed$/.test(k)) s.failed[i]++;
+    else if (k === "reply" || k === "followup" || k === "post" || k === "pm") s[k][i]++;
+  });
+  return s;
+}
+function aiDaily(state, days) {
+  var out = { providers: {}, fail: zeros(days) }, st = (state && state.ai_stats) || {};
+  days.forEach(function (d, i) {
+    var e = st[d] || {};
+    Object.keys(e).forEach(function (k) {
+      if (/^Ausfall /.test(k)) out.fail[i] += e[k];
+      else { if (!out.providers[k]) out.providers[k] = zeros(days); out.providers[k][i] += e[k]; }
+    });
+  });
+  return out;
+}
+function runsFailedDaily(runs, days) {
+  var out = zeros(days), idx = {}; days.forEach(function (d, i) { idx[d] = i; });
+  (runs || []).forEach(function (r) {
+    if (r.status === "completed" && r.conclusion === "failure") { var i = idx[String(r.created_at).slice(0, 10)]; if (i !== undefined) out[i]++; }
+  });
+  return out;
+}
+function bot2Daily(entries, days) {
+  var idx = {}; days.forEach(function (d, i) { idx[d] = i; });
+  var s = { keep: zeros(days), fixed: zeros(days), failed: zeros(days) };
+  entries.forEach(function (e) {
+    if (e.dry) return;
+    var i = idx[String(e.t || "").slice(0, 10)];
+    if (i === undefined) return;
+    if (e.kind === "check") s.keep[i]++;
+    else if (e.kind === "fix") { if (e.done) s.fixed[i]++; else s.failed[i]++; }
+  });
+  return s;
+}
+function archiveRows(entries) {
+  var map = {}, order = [];
+  entries.forEach(function (e) {
+    if (e.kind !== "check" && e.kind !== "fix") return;
+    var key = String(e.pid || e.tid || order.length);
+    if (!(key in map)) order.push(key);
+    var status = e.kind === "check" ? "keep" : e.dry ? "dry" : e.done ? "fixed" : "failed";
+    map[key] = { t: e.t, tid: e.tid, title: e.title || "", status: status, comment: e.comment || "", nw: e.new || "", why: e.why || "", how: e.how || "" };
+  });
+  return order.map(function (k) { return map[k]; }).reverse();
+}
+function filterArchive(rows, filter, query) {
+  var q = String(query || "").trim().toLowerCase();
+  return rows.filter(function (r) {
+    if (filter !== "all" && r.status !== filter) return false;
+    if (!q) return true;
+    return (r.title + " " + r.comment + " " + r.nw + " " + r.tid).toLowerCase().indexOf(q) >= 0;
+  });
+}
+function computeAlerts(c) {
+  var out = [];
+  if (c.aiq) out.push({ kind: "warn", text: c.aiq + " Rückfrage(n): Jemand fragt, ob der Account eine KI ist. Bot 1 antwortet darauf nicht, Details weiter unten." });
+  (c.errors || []).forEach(function (m) { out.push({ kind: "bad", text: "Daten nicht ladbar: " + m }); });
+  [["Bot 1", c.runs1, c.wf1], ["Bot 2", c.runs2, c.wf2]].forEach(function (b) {
+    var paused = (b[2] || []).filter(function (w) { return w.state !== "active"; });
+    if (paused.length) out.push({ kind: "info", text: b[0] + " ist pausiert (" + paused.map(function (w) { return w.name; }).join(", ") + ")" });
+    else if (b[1]) {
+      var st = runStatus(b[1]);
+      if (st.kind === "bad") out.push({ kind: "bad", text: b[0] + ": letzter Lauf fehlgeschlagen (" + st.when + ")" });
+      if (st.kind === "warn") out.push({ kind: "warn", text: b[0] + " ist überfällig, letzter Lauf " + st.when });
+    }
+  });
+  if (c.s1 && c.s1.failed >= 2) out.push({ kind: "warn", text: "Bot 1: " + c.s1.failed + " Fehlversuche heute (nimmt das Forum Beiträge nicht an?)" });
+  if (c.s2 && c.s2.today.failed > 0) out.push({ kind: "warn", text: "Bot 2: " + c.s2.today.failed + " Änderung(en) heute nicht gespeichert" });
+  var fails = 0; Object.keys((c.s1 && c.s1.ai) || {}).forEach(function (k) { if (/^Ausfall /.test(k)) fails += c.s1.ai[k]; });
+  if (fails >= 3) out.push({ kind: "warn", text: "KI heute " + fails + "-mal ausgefallen (Kontingent leer oder Anbieter überlastet?)" });
+  return out;
+}
+var DISMISS_LS = "dji-kontrollzentrum-erledigt";
+function dismissedList() { try { return JSON.parse(localStorage.getItem(DISMISS_LS) || "[]"); } catch (e) { return []; } }
+function dismissKey(key) { var l = dismissedList(); if (l.indexOf(key) < 0) l.push(key); try { localStorage.setItem(DISMISS_LS, JSON.stringify(l.slice(-300))); } catch (e) {} }
+function normText(t) { return String(t || "").replace(/\s+/g, " ").trim().slice(0, 60); }
+function collectAiQuestions(state1, log2, dismissed, nowMs) {
+  var out = [], seen = {};
+  function add(o) { var k = (o.author || "") + "|" + normText(o.text); if (seen[k]) return; seen[k] = 1; o.key = k; out.push(o); }
+  ((state1 && state1.alerts) || []).forEach(function (a) { add({ t: a.t, answered: false, via: a.via || "", author: a.author || "", text: a.text || "", tid: a.tid || "", url: a.url || "" }); });
+  (log2 || []).forEach(function (e) { if (e.kind === "ai-question") add({ t: e.t, answered: null, via: "", author: e.author || "", text: e.text || "", tid: e.tid || "", url: "" }); });
+  return out.filter(function (o) { var age = nowMs - parseBotTime(o.t).getTime(); return dismissed.indexOf(o.key) < 0 && age < 14 * 86400000; })
+    .sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+}
+function plannedPost(state, today, posted) {
+  var plan = state && state.post_plan && state.post_plan[today];
+  if (!plan || !plan.length) return "noch nicht geplant";
+  if (posted >= plan.length) return "heute schon gepostet";
+  return plan.map(function (hm) { var d = new Date(today + "T" + hm + ":00Z"); return isNaN(d) ? hm + " UTC" : d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }).join(", ") + " Uhr";
+}
+function mergePeople(personen, p2) {
+  var out = { updated: new Date().toISOString(), people: Object.assign({}, (personen && personen.people) || {}) };
+  ((p2 && p2.regulars) || []).forEach(function (n) {
+    var e = p2.people[n]; if (!e) return;
+    var cur = out.people[n] || {};
+    out.people[n] = { note: cur.note || "", threads: (e.threads || []).length, last: e.last || "", titles: (e.titles || []).slice(-3) };
+  });
+  return out;
+}
+function b64enc(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64dec(b64) { return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, "")))); }
+function encPath(p) { return String(p).split("/").map(encodeURIComponent).join("/"); }
+
+// ---------- Oberfläche ----------
+function $(s) { return document.querySelector(s); }
+function h(tag, props) {
+  var e = document.createElement(tag);
+  if (props) Object.keys(props).forEach(function (k) {
+    if (k === "text") e.textContent = props[k]; else if (k === "class") e.className = props[k];
+    else if (k.slice(0, 2) === "on") e[k] = props[k]; else e.setAttribute(k, props[k]);
+  });
+  for (var i = 2; i < arguments.length; i++) {
+    [].concat(arguments[i]).forEach(function (c) { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  }
+  return e;
+}
+function pill(kind, text) { return h("span", { class: "pill " + kind, text: text }); }
+function stat(rows) { var dl = h("dl"); rows.forEach(function (r) { dl.append(h("dt", { text: r[0] }), h("dd", { text: String(r[1]) })); }); return dl; }
+function forumLink(tid, text) {
+  return /^\d+$/.test(String(tid)) ? h("a", { href: "https://forum.dji.com/forum.php?mod=viewthread&tid=" + tid, target: "_blank", rel: "noopener", text: text }) : document.createTextNode(text);
+}
+function localTime(botTime) { var d = parseBotTime(botTime); return isNaN(d) ? botTime : d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+function setErr(list) {
+  var box = $("#errors"); box.replaceChildren();
+  list.forEach(function (m) { box.append(h("div", { class: "err", text: m })); });
+}
+var toastTimer = null;
+function flash(text) {
+  var t = $("#toast"); t.textContent = text; t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 3500);
+}
+
+async function gh(path, raw) {
+  var r = await fetch("https://api.github.com" + path, { headers: {
+    "Authorization": "Bearer " + cfg.token, "X-GitHub-Api-Version": "2022-11-28",
+    "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" } });
+  if (!r.ok) {
+    var why = r.status === 401 ? "Token ungültig oder abgelaufen" : r.status === 404 ? "nicht gefunden (Name, Pfad oder Token-Rechte prüfen)" : r.status === 403 ? "Zugriff verweigert oder Limit erreicht" : "Fehler " + r.status;
+    throw new Error(path.split("?")[0] + ": " + why);
+  }
+  return raw ? r.text() : r.json();
+}
+async function ghw(method, path, body) {
+  var r = await fetch("https://api.github.com" + path, { method: method, headers: {
+    "Authorization": "Bearer " + cfg.token, "X-GitHub-Api-Version": "2022-11-28",
+    "Accept": "application/vnd.github+json", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (r.ok) { try { return await r.json(); } catch (e) { return null; } }
+  var msg = ""; try { msg = (await r.json()).message || ""; } catch (e) {}
+  if (r.status === 401) throw new Error("Token ungültig oder abgelaufen");
+  if (r.status === 403 || r.status === 404) throw new Error("Keine Berechtigung (der Token braucht dafür 'Read and write' bei Contents, Actions und Variables) oder nicht gefunden");
+  if (r.status === 409) throw new Error("Die Datei wurde zwischendurch geändert, bitte aktualisieren und noch einmal versuchen");
+  throw new Error("GitHub lehnt das ab (" + r.status + "): " + msg);
+}
+
+async function load() {
+  if (!cfg.token || !cfg.owner) { $("#settings").classList.remove("hidden"); $("#status").textContent = "Bitte Einstellungen ausfüllen"; return; }
+  $("#status").textContent = "lädt …";
+  var errors = [], o = encodeURIComponent(cfg.owner);
+  async function tryGet(fn) { try { return await fn(); } catch (e) { errors.push(e.message); return null; } }
+  async function quiet(fn) { try { return await fn(); } catch (e) { return null; } }
+  var b1 = cfg.bot1 ? encodeURIComponent(cfg.bot1) : null, b2 = encodeURIComponent(cfg.bot2);
+  var res = await Promise.all([
+    b1 ? tryGet(function () { return gh("/repos/" + o + "/" + b1 + "/actions/runs?per_page=30"); }) : null,
+    b1 ? tryGet(function () { return gh("/repos/" + o + "/" + b1 + "/contents/" + encPath(cfg.bot1file), true); }) : null,
+    tryGet(function () { return gh("/repos/" + o + "/" + b2 + "/actions/runs?per_page=30"); }),
+    tryGet(function () { return gh("/repos/" + o + "/" + b2 + "/contents/data/log.jsonl", true); }),
+    tryGet(function () { return gh("/repos/" + o + "/" + b2 + "/contents/data/state.json", true); }),
+    tryGet(function () { return gh("/repos/" + o + "/" + b2 + "/contents/data/people.json", true); }),
+    b1 ? quiet(function () { return gh("/repos/" + o + "/" + b1 + "/actions/workflows"); }) : null,
+    quiet(function () { return gh("/repos/" + o + "/" + b2 + "/actions/workflows"); }),
+    b1 && cfg.var1 ? quiet(function () { return gh("/repos/" + o + "/" + b1 + "/actions/variables/" + encodeURIComponent(cfg.var1)); }) : null,
+    cfg.var2 ? quiet(function () { return gh("/repos/" + o + "/" + b2 + "/actions/variables/" + encodeURIComponent(cfg.var2)); }) : null,
+    b1 ? quiet(function () { return gh("/repos/" + o + "/" + b1 + "/contents/" + encPath(cfg.pers)); }) : null
+  ]);
+  D = { errors: errors };
+  D.runs1 = res[0] && res[0].workflow_runs; D.runs2 = res[2] && res[2].workflow_runs;
+  try { D.state1 = res[1] ? JSON.parse(res[1]) : null; } catch (e) { errors.push("Bot 1: Gedächtnisdatei nicht lesbar"); }
+  try { D.state2 = res[4] ? JSON.parse(res[4]) : null; } catch (e) {}
+  try { D.people2 = res[5] ? JSON.parse(res[5]) : null; } catch (e) {}
+  D.log2 = res[3] ? parseJsonl(res[3]) : [];
+  D.wf1 = res[6] && res[6].workflows; D.wf2 = res[7] && res[7].workflows;
+  D.var1 = res[8] ? res[8].value : null; D.var2 = res[9] ? res[9].value : null;
+  D.personen = { data: { people: {} }, sha: null };
+  if (res[10] && res[10].content) { try { D.personen = { data: JSON.parse(b64dec(res[10].content)), sha: res[10].sha }; } catch (e) { errors.push("Stammnutzer-Notizen nicht lesbar"); } }
+  setErr(errors);
+  renderAll();
+  $("#status").textContent = "Stand: " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+}
+
+function renderAll() {
+  var today = utcDay();
+  D.s1 = D.state1 ? bot1Stats(D.state1, today) : null;
+  D.s2 = bot2Stats(D.log2 || [], today);
+  D.aiq = collectAiQuestions(D.state1, D.log2, dismissedList(), Date.now());
+  var alerts = computeAlerts({ errors: D.errors, runs1: D.runs1, runs2: D.runs2, wf1: D.wf1, wf2: D.wf2, s1: D.s1, s2: D.s2, aiq: D.aiq.length });
+  var box = $("#alerts"); box.replaceChildren();
+  alerts.forEach(function (a) { box.append(h("div", { class: "alert " + a.kind, text: a.text })); });
+  var bad = alerts.filter(function (a) { return a.kind === "bad" || a.kind === "warn"; }).length;
+  document.title = (bad ? "(" + bad + ") " : "") + "DJI-Bots · Kontrollzentrum";
+  renderAiq(); renderCards(); renderCharts(); renderChanges(); renderArchive(); renderActivity(); renderPeople(); renderRuns();
+}
+
+// ---------- Rückfragen: Ist der Account eine KI? ----------
+function renderAiq() {
+  var box = $("#aiq"), list = D.aiq || [];
+  box.replaceChildren(); box.classList.toggle("hidden", !list.length);
+  if (!list.length) return;
+  box.append(h("h2", null, "Rückfragen: Ist der Account eine KI? ", pill("warn", String(list.length))),
+    h("p", { class: "note", text: "Hier hat jemand gefragt oder vermutet, dass der Account eine KI oder ein Bot ist. Bot 1 antwortet darauf nicht. Du entscheidest, ob und wie du selbst antwortest. Mit „Erledigt“ blendest du den Eintrag auf diesem Gerät aus." }));
+  list.forEach(function (o) {
+    var link = /^\d+$/.test(String(o.tid)) ? forumLink(o.tid, "Im Forum öffnen")
+      : /^https:\/\/forum\.dji\.com\//.test(o.url) ? h("a", { href: o.url, target: "_blank", rel: "noopener", text: "Im Forum öffnen" }) : null;
+    box.append(h("div", { class: "item" },
+      h("div", { class: "top" }, pill(o.answered === false ? "ok" : "mute", o.answered === false ? "nicht beantwortet" : "von Bot 2 gesehen"), h("span", { text: localTime(o.t) }),
+        h("span", { text: (o.author ? "von " + o.author : "") + (o.via ? " · " + o.via : "") })),
+      h("div", { class: "txt", text: o.text }),
+      o.answered === null ? h("div", { class: "note", text: "Ob Bot 1 schon geantwortet hat, ist hier nicht sicher." }) : null,
+      h("div", { class: "top" }, link, h("button", { class: "small", text: "Erledigt", onclick: function () { dismissKey(o.key); renderAll(); } }))));
+  });
+}
+
+// ---------- Steuerung (Starten, Pausieren, Live-Schalter) ----------
+async function doAction(label, fn) {
+  try { await fn(); flash(label + ": erledigt"); setTimeout(load, 2500); } catch (e) { flash("Fehlgeschlagen"); setErr([label + ": " + e.message]); }
+}
+function controls(repo, wfs, varName, varVal) {
+  var o = encodeURIComponent(cfg.owner), r = encodeURIComponent(repo);
+  var box = h("div", { class: "ctrl" });
+  (wfs || []).forEach(function (w) {
+    var active = w.state === "active";
+    box.append(h("div", { class: "line" }, h("strong", { text: w.name }), pill(active ? "ok" : "warn", active ? "aktiv" : "pausiert"), h("span", { class: "sp" }),
+      h("button", { class: "small", text: "Jetzt starten", onclick: function () {
+        if (!confirm("„" + w.name + "“ jetzt einmal starten?")) return;
+        doAction("Start", function () { return ghw("POST", "/repos/" + o + "/" + r + "/actions/workflows/" + w.id + "/dispatches", { ref: "main" }); });
+      } }),
+      h("button", { class: "small " + (active ? "danger" : ""), text: active ? "Pausieren" : "Fortsetzen", onclick: function () {
+        if (!confirm(active ? "„" + w.name + "“ pausieren? Der Zeitplan startet ihn dann nicht mehr." : "„" + w.name + "“ wieder aktivieren?")) return;
+        doAction(active ? "Pausieren" : "Fortsetzen", function () { return ghw("PUT", "/repos/" + o + "/" + r + "/actions/workflows/" + w.id + (active ? "/disable" : "/enable")); });
+      } })));
+  });
+  if (varName) {
+    var live = varVal === "true";
+    box.append(h("div", { class: "line" }, h("span", { text: "Modus" }), pill(varVal == null ? "mute" : live ? "ok" : "warn", varVal == null ? "unbekannt" : live ? "LIVE" : "Trockenlauf"), h("span", { class: "sp" }),
+      h("button", { class: "small", text: live ? "Auf Trockenlauf stellen" : "Auf LIVE stellen", onclick: function () {
+        var next = live ? "false" : "true";
+        if (!confirm(next === "true" ? "Auf LIVE stellen? Der Bot ändert oder postet dann wirklich." : "Auf Trockenlauf stellen? Der Bot ändert oder postet dann nichts mehr.")) return;
+        doAction("Modus", async function () {
+          try { await ghw("PATCH", "/repos/" + o + "/" + r + "/actions/variables/" + encodeURIComponent(varName), { name: varName, value: next }); }
+          catch (e) { await ghw("POST", "/repos/" + o + "/" + r + "/actions/variables", { name: varName, value: next }); }
+        });
+      } })));
+  }
+  if (!(wfs && wfs.length) && !varName) box.append(h("div", { class: "note", text: "Keine Abläufe gefunden." }));
+  return box;
+}
+
+function renderCards() {
+  var box = $("#cards"); box.replaceChildren();
+  var st1 = runStatus(D.runs1), s1 = D.s1;
+  var c1 = h("div", { class: "card" }, h("h2", null, "Bot 1 · Kommentare und Beiträge ", pill(st1.kind, st1.text), h("span", { class: "when", text: st1.when })));
+  if (!cfg.bot1) c1.append(h("p", { class: "note", text: "Repo von Bot 1 in den Einstellungen eintragen." }));
+  else {
+    if (s1) {
+      var ai = Object.keys(s1.ai).map(function (k) { return k + " " + s1.ai[k]; }).join(", ") || "–";
+      c1.append(stat([["Kommentare heute", s1.reply], ["Folge-Antworten heute", s1.followup], ["Eigene Beiträge heute", s1.post], ["Eigener Beitrag geplant ab", plannedPost(D.state1, utcDay(), s1.post)], ["Private Nachrichten heute", s1.pm],
+        ["Fehlversuche heute", s1.failed], ["Verfolgte Threads", s1.threads], ["Letzte Aktivität", s1.last ? localTime(s1.last) : "–"]]),
+        h("h3", { text: "KI-Nutzung heute" }), h("div", { class: "note", text: ai }));
+    }
+    c1.append(controls(cfg.bot1, D.wf1, cfg.var1, D.var1));
+  }
+  var st2 = runStatus(D.runs2), s2 = D.s2;
+  var c2 = h("div", { class: "card" }, h("h2", null, "Bot 2 · Aufpasser ", pill(st2.kind, st2.text), h("span", { class: "when", text: st2.when })));
+  var dist = {};
+  if (D.state2 && D.state2.reviewed) Object.keys(D.state2.reviewed).forEach(function (k) { var v = D.state2.reviewed[k]; dist[v] = (dist[v] || 0) + 1; });
+  c2.append(stat([["Modus", s2.mode || "–"], ["Geprüft heute", s2.today.checks], ["Geändert heute", s2.today.fixed], ["Änderung fehlgeschlagen heute", s2.today.failed],
+    ["Geprüft gesamt", s2.checks], ["Davon behalten", s2.keeps], ["Geändert gesamt", s2.fixed]]),
+    h("h3", { text: "Ergebnisse aller geprüften Kommentare" }),
+    h("div", { class: "note", text: Object.keys(dist).map(function (k) { return k + " " + dist[k]; }).join(", ") || "–" }),
+    controls(cfg.bot2, D.wf2, cfg.var2, D.var2));
+  box.append(c1, c2);
+}
+
+// ---------- Diagramme ----------
+var SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text) {
+  var e = document.createElementNS(SVGNS, tag);
+  Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (text != null) e.textContent = text;
+  return e;
+}
+function chartBox(title, days, series) {
+  var W = 320, H = 150, pl = 24, pr = 4, pt = 10, pb = 20, n = days.length, bw = (W - pl - pr) / n;
+  var totals = days.map(function (d, i) { return series.reduce(function (a, s) { return a + s.values[i]; }, 0); });
+  var max = Math.max(1, Math.max.apply(null, totals));
+  var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": title });
+  svg.append(svgEl("line", { x1: pl, y1: H - pb, x2: W - pr, y2: H - pb, stroke: "currentColor", "stroke-opacity": "0.25" }));
+  svg.append(svgEl("text", { x: 2, y: pt + 3 }, String(max)), svgEl("text", { x: 2, y: H - pb }, "0"));
+  days.forEach(function (d, i) {
+    var y = H - pb;
+    series.forEach(function (s) {
+      var v = s.values[i]; if (!v) return;
+      var bh = (H - pb - pt) * v / max; y -= bh;
+      svg.append(svgEl("rect", { class: "bar " + s.cls, x: pl + i * bw + 1.5, y: y, width: Math.max(1, bw - 3), height: bh, rx: 1.5 }));
+    });
+    if (totals[i]) svg.append(svgEl("text", { x: pl + i * bw + bw / 2, y: y - 2, "text-anchor": "middle" }, String(totals[i])));
+    if (i % 2 === (n - 1) % 2) svg.append(svgEl("text", { x: pl + i * bw + bw / 2, y: H - 7, "text-anchor": "middle" }, dayLabel(d)));
+  });
+  var legend = h("div", { class: "legend" });
+  series.forEach(function (s) { legend.append(h("span", { class: s.cls }, h("i", { class: "sw " + s.cls }), s.name)); });
+  return h("div", { class: "chart" }, h("h3", { text: title }), svg, legend);
+}
+function renderCharts() {
+  var box = $("#chartsBox"); box.replaceChildren(h("h2", { text: "Verlauf der letzten 14 Tage" }));
+  var days = lastDays(14), wrap = h("div", { class: "charts" });
+  if (D.state1) {
+    var b = bot1Daily(D.state1, days);
+    wrap.append(chartBox("Bot 1: Aktivität pro Tag", days, [
+      { name: "Kommentare", cls: "b0", values: b.reply }, { name: "Folge-Antworten", cls: "b1", values: b.followup },
+      { name: "Eigene Beiträge", cls: "b4", values: b.post }, { name: "Private Nachrichten", cls: "b2", values: b.pm }]));
+    var a = aiDaily(D.state1, days), names = Object.keys(a.providers), cls = ["b0", "b1", "b2", "b4", "b5"];
+    var sers = names.map(function (n, i) { return { name: n, cls: cls[i % cls.length], values: a.providers[n] }; });
+    sers.push({ name: "Ausfälle", cls: "b3", values: a.fail });
+    wrap.append(chartBox("KI-Anfragen pro Tag", days, sers));
+  }
+  var b2 = bot2Daily(D.log2 || [], days);
+  wrap.append(chartBox("Bot 2: geprüfte Kommentare pro Tag", days, [
+    { name: "behalten", cls: "b1", values: b2.keep }, { name: "geändert", cls: "b0", values: b2.fixed }, { name: "nicht gespeichert", cls: "b3", values: b2.failed }]));
+  var f = D.state1 ? bot1Daily(D.state1, days).failed : zeros(days);
+  var rf1 = runsFailedDaily(D.runs1, days), rf2 = runsFailedDaily(D.runs2, days);
+  wrap.append(chartBox("Fehler pro Tag", days, [
+    { name: "Forum nimmt Beitrag nicht an", cls: "b2", values: f },
+    { name: "Lauf fehlgeschlagen (Bot 1)", cls: "b3", values: rf1 }, { name: "Lauf fehlgeschlagen (Bot 2)", cls: "b5", values: rf2 }]));
+  box.append(wrap);
+}
+
+// ---------- Listen ----------
+function renderChanges() {
+  var s2 = D.s2, box = $("#changes"); box.replaceChildren(h("h2", { text: "Änderungen durch Bot 2" }));
+  if (!s2.fixes.length) { box.append(h("p", { class: "note", text: "Noch keine Änderungen oder Vorschläge." })); return; }
+  s2.fixes.slice(0, 10).forEach(function (e) {
+    var tag = e.dry ? pill("mute", "Vorschlag (Trockenlauf)") : e.done ? pill("ok", "geändert") : pill("bad", "nicht geändert: " + (e.why || "unbekannt"));
+    box.append(h("div", { class: "item" },
+      h("div", { class: "top" }, tag, h("span", { text: localTime(e.t) })),
+      h("div", { class: "title" }, forumLink(e.tid, e.title || ("Thread " + e.tid))),
+      h("div", { class: "txt old", text: "Vorher: " + (e.comment || "") }),
+      h("div", { class: "txt new", text: "Nachher: " + (e.new || "") })));
+  });
+}
+
+var STATUS_TEXT = { keep: ["ok", "behalten"], fixed: ["info", "geändert"], failed: ["bad", "nicht geändert"], dry: ["mute", "Vorschlag"] };
+function renderArchive() {
+  var box = $("#archive"); box.replaceChildren(h("h2", { text: "Kommentar-Archiv" }));
+  var rows = archiveRows(D.log2 || []);
+  if (!rows.length) { box.append(h("p", { class: "note", text: "Noch keine geprüften Kommentare. Hier erscheinen alle Kommentare, die Bot 2 angesehen hat." })); return; }
+  var search = h("input", { id: "aq", placeholder: "Suchen (Text, Thread-Titel oder Nummer)", value: UI.query });
+  var count = h("div", { class: "note" }), list = h("div"), more = h("button", { class: "small", text: "Mehr anzeigen" });
+  search.oninput = function () { UI.query = search.value; UI.shown = 30; renderArchiveList(list, rows, more, count); };
+  var chips = h("div", { class: "chips" });
+  [["all", "Alle"], ["keep", "Behalten"], ["fixed", "Geändert"], ["failed", "Nicht geändert"], ["dry", "Vorschläge"]].forEach(function (c) {
+    chips.append(h("button", { class: "chip small" + (UI.filter === c[0] ? " on" : ""), text: c[1], onclick: function () { UI.filter = c[0]; UI.shown = 30; renderArchive(); } }));
+  });
+  more.onclick = function () { UI.shown += 30; renderArchiveList(list, rows, more, count); };
+  box.append(search, chips, count, list, more);
+  renderArchiveList(list, rows, more, count);
+}
+function renderArchiveList(list, rows, more, count) {
+  var f = filterArchive(rows, UI.filter, UI.query);
+  count.textContent = f.length + " von " + rows.length + " Kommentaren";
+  list.replaceChildren();
+  f.slice(0, UI.shown).forEach(function (r) {
+    var st = STATUS_TEXT[r.status] || ["mute", r.status];
+    var item = h("div", { class: "item" },
+      h("div", { class: "top" }, pill(st[0], st[1]), h("span", { text: localTime(r.t) }), r.how ? h("span", { text: "· " + r.how }) : null),
+      h("div", { class: "title" }, forumLink(r.tid, r.title || ("Thread " + r.tid))),
+      h("div", { class: "txt", text: r.comment }));
+    if (r.nw) item.append(h("div", { class: "txt new", text: "Neu: " + r.nw }));
+    list.append(item);
+  });
+  more.classList.toggle("hidden", f.length <= UI.shown);
+}
+
+function renderActivity() {
+  var s1 = D.s1, box = $("#activity"); box.replaceChildren(h("h2", { text: "Letzte Aktivität von Bot 1" }));
+  if (!s1) { box.append(h("p", { class: "note", text: "Keine Daten von Bot 1 (Repo und Pfad in den Einstellungen prüfen)." })); return; }
+  var label = { reply: "Kommentar", followup: "Folge-Antwort", post: "Eigener Beitrag", pm: "Private Nachricht", "reply-failed": "Kommentar fehlgeschlagen", "followup-failed": "Folge-Antwort fehlgeschlagen", "pm-failed": "Nachricht fehlgeschlagen", "newpost-try": "Beitrag-Versuch" };
+  s1.lines.slice(-25).reverse().forEach(function (l) {
+    var bad = /-failed$/.test(l.kind), url = (l.rest.match(/https:\/\/forum\.dji\.com\/\S+/) || [])[0];
+    var tid = url && (url.match(/tid=(\d+)|thread-(\d+)/) || []);
+    var main = tid && (tid[1] || tid[2]) ? forumLink(tid[1] || tid[2], "Thread " + (tid[1] || tid[2])) : document.createTextNode(l.rest.slice(0, 120));
+    box.append(h("div", { class: "row" }, h("span", { class: "t", text: localTime(l.time) }), pill(bad ? "bad" : "info", label[l.kind] || l.kind), main));
+  });
+}
+
+// ---------- Stammnutzer mit Notizen für Bot 1 ----------
+async function savePersonen(obj) {
+  var o = encodeURIComponent(cfg.owner), b1 = encodeURIComponent(cfg.bot1);
+  var body = { message: "Kontrollzentrum: Stammnutzer aktualisiert", content: b64enc(JSON.stringify(obj, null, 1)) };
+  if (D.personen && D.personen.sha) body.sha = D.personen.sha;
+  var res = await ghw("PUT", "/repos/" + o + "/" + b1 + "/contents/" + encPath(cfg.pers), body);
+  D.personen = { data: obj, sha: res && res.content && res.content.sha };
+}
+function renderPeople() {
+  var box = $("#people"); box.replaceChildren(h("h2", { text: "Stammnutzer und Notizen für Bot 1" }));
+  var p = D.people2;
+  if (!p || !p.people) { box.append(h("p", { class: "note", text: "Noch keine Daten von Bot 2." })); return; }
+  if (!cfg.bot1) { box.append(h("p", { class: "note", text: "Repo von Bot 1 in den Einstellungen eintragen, damit Notizen gespeichert werden können." })); return; }
+  var saved = (D.personen && D.personen.data && D.personen.data.people) || {};
+  var all = Object.keys(p.people), regs = p.regulars || [];
+  box.append(h("p", { class: "note", text: all.length + " Personen erfasst, " + regs.length + " Stammnutzer (in mindestens 3 deiner Threads aufgetaucht). Bot 1 liest die Notizen und bekannten Themen beim nächsten Lauf und nutzt sie, wenn dieses Mitglied vorkommt." }));
+  var sync = h("button", { class: "small", text: "Alle Stammnutzer an Bot 1 übergeben" });
+  sync.onclick = function () { doAction("Übergabe", function () { return savePersonen(mergePeople(D.personen.data, p)); }); };
+  var search = h("input", { id: "pq", placeholder: "Mitglied suchen", value: UI.pquery });
+  var list = h("div");
+  search.oninput = function () { UI.pquery = search.value; fillPeople(list, p, saved, regs, all); };
+  box.append(h("p", null, sync), search, list);
+  fillPeople(list, p, saved, regs, all);
+}
+function fillPeople(list, p, saved, regs, all) {
+  list.replaceChildren();
+  var q = UI.pquery.trim().toLowerCase(), names;
+  if (q) names = all.filter(function (n) { return n.toLowerCase().indexOf(q) >= 0; });
+  else names = regs.concat(Object.keys(saved).filter(function (n) { return regs.indexOf(n) < 0; }));
+  if (!names.length) { list.append(h("p", { class: "note", text: q ? "Niemand gefunden." : "Noch keine Stammnutzer." })); return; }
+  names.slice(0, 40).forEach(function (n) {
+    var e = p.people[n] || { threads: [], titles: [], last: "" }, cur = saved[n] || {};
+    var ta = h("textarea", { maxlength: "300", placeholder: "Notiz für Bot 1, zum Beispiel: hat eine Mini 3, mag kurze Antworten, hatte Probleme mit dem Gimbal" });
+    ta.value = cur.note || "";
+    var btn = h("button", { class: "small primary", text: "Notiz speichern" });
+    btn.onclick = function () {
+      var obj = { updated: new Date().toISOString(), people: Object.assign({}, saved) };
+      var note = ta.value.trim();
+      if (!note && regs.indexOf(n) < 0) delete obj.people[n];
+      else obj.people[n] = { note: note, threads: (e.threads || []).length, last: e.last || "", titles: (e.titles || []).slice(-3) };
+      doAction("Notiz", function () { return savePersonen(obj); });
+    };
+    list.append(h("div", { class: "person" },
+      h("div", { class: "top" }, h("strong", { text: n }), pill("info", (e.threads || []).length + " Threads"), h("span", { class: "note", text: "zuletzt " + (e.last || "–") })),
+      h("div", { class: "note", text: (e.titles || []).slice(-3).join(" · ") }), ta, h("div", null, btn)));
+  });
+}
+
+function renderRuns() {
+  var box = $("#runs"); box.replaceChildren(h("h2", { text: "Letzte Läufe" }));
+  var all = [];
+  (D.runs1 || []).forEach(function (r) { all.push({ bot: "Bot 1", r: r }); });
+  (D.runs2 || []).forEach(function (r) { all.push({ bot: "Bot 2", r: r }); });
+  all.sort(function (a, b) { return new Date(b.r.created_at) - new Date(a.r.created_at); });
+  if (!all.length) { box.append(h("p", { class: "note", text: "Keine Läufe gefunden." })); return; }
+  all.slice(0, 14).forEach(function (x) {
+    var r = x.r, kind = r.status !== "completed" ? "info" : r.conclusion === "success" ? "ok" : r.conclusion === "cancelled" ? "mute" : "bad";
+    var text = r.status !== "completed" ? "läuft" : r.conclusion === "success" ? "OK" : r.conclusion === "cancelled" ? "abgebrochen" : "Fehler";
+    var link = /^https:\/\/github\.com\//.test(r.html_url || "") ? h("a", { href: r.html_url, target: "_blank", rel: "noopener", text: "Log" }) : null;
+    box.append(h("div", { class: "row" }, h("span", { class: "t", text: ago(r.created_at) }), h("strong", { text: x.bot }), pill(kind, text),
+      h("span", { class: "note", text: (r.name || "") + (r.event ? " · " + r.event : "") }), link));
+  });
+}
+
+// ---------- Einstellungen ----------
+function fillForm() {
+  $("#fOwner").value = cfg.owner; $("#fBot1").value = cfg.bot1; $("#fBot1File").value = cfg.bot1file; $("#fBot2").value = cfg.bot2;
+  $("#fVar1").value = cfg.var1; $("#fVar2").value = cfg.var2; $("#fPers").value = cfg.pers; $("#fToken").value = cfg.token;
+}
+$("#btnSettings").onclick = function () { fillForm(); $("#settings").classList.toggle("hidden"); };
+$("#btnRefresh").onclick = load;
+$("#btnSave").onclick = function () {
+  cfg = { owner: $("#fOwner").value.trim(), bot1: $("#fBot1").value.trim(), bot1file: $("#fBot1File").value.trim() || "state.json", bot2: $("#fBot2").value.trim(),
+    var1: $("#fVar1").value.trim(), var2: $("#fVar2").value.trim(), pers: $("#fPers").value.trim() || "data/personen.json", token: $("#fToken").value.trim() };
+  try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {}
+  $("#settings").classList.add("hidden"); load();
+};
+$("#btnForget").onclick = function () { cfg.token = ""; try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} $("#fToken").value = ""; $("#cards").replaceChildren(); setErr([]); $("#status").textContent = "Token gelöscht"; };
+// ---------- Start ----------
+fillForm(); load(); setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
